@@ -1,21 +1,24 @@
-//
-//  ContentView.swift
-//  KnowledgeBaseSwiftUI
-//
-//  Created by g1nz4 on 18.05.2026.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            InfoView()
+                .tabItem {
+                    Label("Маршруты", systemImage: "location")
+                }
+            
+            HelloView()
+                .tabItem {
+                    Label("Hello", systemImage: "hand.wave")
+                }
+            
+            SettingsView()
+                .tabItem {
+                    Label("Настройки", systemImage: "gearshape")
+                }
         }
-        .padding()
     }
 }
 
