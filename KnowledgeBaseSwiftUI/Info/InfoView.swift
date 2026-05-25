@@ -2,6 +2,9 @@ import SwiftUI
 
 struct InfoView: View {
     
+    let titleOn: Bool
+    let rowHeight: Double
+    
     var body: some View {
         NavigationView {
             List {
@@ -10,7 +13,7 @@ struct InfoView: View {
                         NavigationLink {
                             InfoDetails(post: post)
                         } label: {
-                            InfoRow(post: post)
+                            InfoRow(post: post, rowHeight: rowHeight)
                         }
                     }
                 } header: {
@@ -18,10 +21,11 @@ struct InfoView: View {
                 }
             }
             .listStyle(.grouped)
+            .navigationTitle(titleOn ? "Золотое кольцо" : "")
         }
     }
 }
 
 #Preview {
-    InfoView()
+    InfoView(titleOn: true, rowHeight: 80.0)
 }

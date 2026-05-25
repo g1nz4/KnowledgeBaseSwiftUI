@@ -11,7 +11,6 @@ struct InfoDetails: View {
                 post.image
                     .resizable()
                     .scaledToFit()
-                    .padding(.bottom)
                     .shadow(radius: 12)
                     .cornerRadius(30)
                 
