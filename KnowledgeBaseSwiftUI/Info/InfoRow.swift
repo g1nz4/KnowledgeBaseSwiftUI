@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Строка списка для отдельного города.
 struct InfoRow: View {
     
     let post: Post
