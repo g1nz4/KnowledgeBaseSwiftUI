@@ -28,6 +28,8 @@ struct GoldenRingMapView: View {
             span: MKCoordinateSpan(latitudeDelta: 2.5, longitudeDelta: 2.5)
         )
     )
+    // Состояние для таймера
+    @State private var routeTimer: Timer?
     
     private let routeOrder: [Int] = [1, 2, 3, 9, 4, 5, 6, 7, 8]
     
@@ -107,6 +109,10 @@ struct GoldenRingMapView: View {
                 }
             }
         }
+        .onDisappear {
+            stopRouteTimer()
+            isPlayingRoute = false
+        }
     }
     
     // Обработка тапа по городу на карте
@@ -115,6 +121,7 @@ struct GoldenRingMapView: View {
     //  - по завершении анимации открываем чек‑лист.
     private func handleTap(on post: Post) {
         isPlayingRoute = false
+        stopRouteTimer()
         focusOn(post)
         selectedPost = post
         
@@ -152,15 +159,31 @@ struct GoldenRingMapView: View {
     private func toggleRoutePlayback() {
         isPlayingRoute.toggle()
         
-        guard isPlayingRoute else { return }
-        
-        if selectedPost == nil {
-            currentRouteIndex = 0
+        if isPlayingRoute {
+            if selectedPost == nil {
+                currentRouteIndex = 0
+            }
+            startRouteTimer()
+        } else {
+            stopRouteTimer()
         }
-        playNextStep()
     }
     
-    // Метод вызывает сам себя, пока включён isPlayingRoute
+    // Запустить таймер
+    private func startRouteTimer() {
+        stopRouteTimer()
+
+        routeTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+            playNextStep()
+        }
+    }
+
+    // Остановить таймер
+    private func stopRouteTimer() {
+        routeTimer?.invalidate()
+        routeTimer = nil
+    }
+    
     // Один шаг автопросмотра: переход к следующему городу
     private func playNextStep() {
         guard isPlayingRoute else { return }
@@ -171,12 +194,7 @@ struct GoldenRingMapView: View {
         let post = posts[currentRouteIndex % posts.count]
         selectedPost = post
         focusOn(post)
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            guard isPlayingRoute else { return }
-            currentRouteIndex += 1
-            playNextStep()
-        }
+        currentRouteIndex += 1
     }
 }
 
