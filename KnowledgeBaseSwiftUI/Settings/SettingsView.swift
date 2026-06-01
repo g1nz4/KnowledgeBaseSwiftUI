@@ -1,18 +1,35 @@
 import SwiftUI
 
+/// Экран настроек приложения.
+/// Позволяет:
+///  - посмотреть текущую системную тему (light/dark),
+///  - включать/выключать заголовок у списка городов,
+///  - управлять «фиктивными» настройками (уведомления, тема),
+///  - настраивать высоту строки списка с наглядным примером.
 struct SettingsView: View {
-    
+
+    // Текущая системная цветовая схема (для информационного текста)
     @Environment(\.colorScheme) var colorScheme
     
+    // Привязка к настройке отображения заголовка списка
     @Binding var titleOn: Bool
+    
+    // Привязка к высоте строки списка городов
     @Binding var rowHeight: Double
     
+    // Флаг «уведомления включены» (локальное состояние, для примера)
     @State private var isNotificationsOn: Bool = true
-    @State private var selectedTheme: String = "Светлая"
-    @State private var textSize: Double = 18
+    
+    // Выбранная тема оформления
+    @AppStorage("selectedTheme") private var selectedThemeRaw: String = AppTheme.system.rawValue
+    
+    // Размер текста
+    @AppStorage("textSize") private var textSize: Double = 18
+    
+    // Флаг редактирования высоты строки
     @State private var isChangingRowHeight: Bool = false
     
-    let themes = ["Светлая", "Тёмная", "Системная"]
+    let themes: [AppTheme] = AppTheme.allCases
     
     var body: some View {
         NavigationView {
@@ -34,9 +51,9 @@ struct SettingsView: View {
                 Section(header: Text("Общие")) {
                     Toggle("Уведомления", isOn: $isNotificationsOn)
                     
-                    Picker("Тема", selection: $selectedTheme) {
-                        ForEach(themes, id: \.self) { theme in
-                            Text(theme)
+                    Picker("Тема", selection: $selectedThemeRaw) {
+                        ForEach(themes,id: \.rawValue) { theme in
+                            Text(theme.rawValue).tag(theme.rawValue)
                         }
                     }
                 }
@@ -45,15 +62,17 @@ struct SettingsView: View {
                     HStack {
                         Text("Размер шрифта")
                         Spacer()
-                        Text("\(Int(rowHeight)) pt")
+                        Text("\(Int(rowHeight * 0.25)) pt")
                             .foregroundColor(.secondary)
                     }
                     
-                    Slider(value: $rowHeight, in: 60...120, step: 2) {
+                    // Слайдер, меняющий высоту строки в InfoView
+                    Slider(value: $rowHeight, in: 60...120, step: 1) {
                         isEditing in
                         isChangingRowHeight = isEditing
                     }
                     
+                    // Превью строки списка с текущей высотой rowHeight
                     if isChangingRowHeight {
                         InfoRow(post: Post.posts[0], rowHeight: rowHeight)
                             .padding(.top, 8)
